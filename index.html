@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bell — Notification Inbox · CSP App Feature Showcase</title>
+<style>
+  :root{
+    --brand:#D9008D; --brand-dark:#4A1535; --tint:#FFE5F6; --tint-2:#F1EDF7;
+    --ink:#161021; --ink-2:#5C5570; --hint:#A7A1B2; --line:#E8E4F0;
+    --bg:#FAF9FC; --surface:#fff; --pos:#008043; --neg:#D92130; --warn:#B85C00;
+    --radius:16px; --shadow:0 1px 3px rgba(22,16,33,.06),0 8px 24px rgba(22,16,33,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  /* Hero */
+  header.hero{background:linear-gradient(135deg,var(--brand-dark),#6c1f4f);color:#fff;padding:56px 0 48px}
+  .hero .wrap{display:flex;flex-direction:column;gap:14px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ffc7ec;font-weight:600}
+  h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+  .sub{font-size:18px;color:#f0d9e9;max-width:760px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+  .pill.ok{background:rgba(0,200,120,.18);border-color:rgba(0,200,120,.35)}
+  /* Sections */
+  section{padding:52px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:700;margin:0 0 6px}
+  .h2big{font-size:28px;font-weight:800;letter-spacing:-.01em;color:var(--ink);margin:0 0 28px}
+  h3{font-size:18px;font-weight:700;margin:0 0 8px}
+  p{margin:0 0 14px;color:var(--ink-2)}
+  .lead{font-size:18px;color:var(--ink)}
+  .quote{border-left:4px solid var(--brand);background:var(--tint);padding:16px 20px;border-radius:0 12px 12px 0;font-size:18px;color:var(--ink);font-weight:600;margin:0 0 8px}
+  /* Phones */
+  .phones{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .phone{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+  .phone img{width:100%;display:block;background:#fff;border-bottom:1px solid var(--line)}
+  .phone .cap{padding:14px 16px}
+  .phone .cap h4{margin:0 0 4px;font-size:15px;font-weight:700}
+  .phone .cap p{margin:0;font-size:13px;color:var(--ink-2)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:8px}
+  .tag.happy{background:#E1FAED;color:var(--pos)} .tag.empty{background:var(--tint-2);color:#6D17CE}
+  .tag.route{background:#F1E5FF;color:#6D17CE} .tag.entry{background:var(--tint);color:var(--brand)}
+  /* Cards grid */
+  .grid{display:grid;gap:18px}
+  .grid.c2{grid-template-columns:1fr 1fr}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .card h3{display:flex;align-items:center;gap:8px}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-size:14px;font-weight:700;flex:none}
+  .card .why{font-size:13px;color:var(--ink-2);margin-top:6px}
+  .chip{display:inline-block;background:var(--tint);color:var(--brand);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin:2px 4px 2px 0}
+  /* Tables */
+  table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--tint-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  td code,.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--tint-2);padding:2px 6px;border-radius:6px;color:var(--brand-dark)}
+  .yes{color:var(--pos);font-weight:700} .no{color:var(--neg);font-weight:700} .maybe{color:var(--warn);font-weight:700}
+  /* Flow */
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+  .node{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:600;box-shadow:var(--shadow);min-width:120px}
+  .node small{display:block;font-weight:400;color:var(--ink-2);margin-top:2px}
+  .node.start{border-color:var(--brand);background:var(--tint)}
+  .node.ok{border-color:#9fe0bd;background:#E1FAED}
+  .node.warnn{border-color:#f0d28a;background:#FFF8E1}
+  .arrow{display:flex;align-items:center;color:var(--hint);font-weight:700}
+  .legend{font-size:13px;color:var(--ink-2);margin-top:14px}
+  ul.clean{margin:0;padding-left:20px;color:var(--ink-2)} ul.clean li{margin:6px 0}
+  footer{padding:36px 0;color:var(--ink-2);font-size:13px;text-align:center}
+  .kbd{font-family:ui-monospace,monospace;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:12px;color:var(--ink)}
+  @media(max-width:900px){.phones{grid-template-columns:1fr 1fr}.grid.c2,.grid.c3{grid-template-columns:1fr}h1{font-size:30px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">🔔 CSP App · Feature Showcase</span>
+    <h1>Bell — Cross-Surface Attention Inbox</h1>
+    <p class="sub">A header bell that tells the CSP “something changed” and routes them to where the truth lives. A routing layer, not a second inbox — governed by the Unified Attention Framework v1.3.</p>
+    <div class="meta">
+      <span class="pill ok">✓ Built &amp; verified on device</span>
+      <span class="pill">Branch: Bell-icon-v1</span>
+      <span class="pill">PR #430 → development</span>
+      <span class="pill">Mock-backed · backend-ready</span>
+      <span class="pill">30 files · +937 / −2</span>
+    </div>
+  </div>
+</header>
+
+<!-- SCREENS -->
+<section>
+  <div class="wrap">
+    <h2>The screens</h2>
+    <div class="h2big">Four states, captured live on the emulator</div>
+    <div class="phones">
+      <div class="phone">
+        <img src="img/home.png" alt="Home with bell badge">
+        <div class="cap"><span class="tag entry">Entry point</span><h4>Home header</h4><p>Bell with unread badge (<strong>4</strong>), driven by <code>bell_unread_count</code> from the feed — not hardcoded.</p></div>
+      </div>
+      <div class="phone">
+        <img src="img/inbox.png" alt="Notification inbox">
+        <div class="cap"><span class="tag happy">Happy path</span><h4>Inbox</h4><p>4 unread (brand dots) + 1 read (de-emphasised). “5 नए रिचार्ज” shows a grouped-count chip.</p></div>
+      </div>
+      <div class="phone">
+        <img src="img/deeplink.png" alt="Deep-link to owning surface">
+        <div class="cap"><span class="tag route">Routing</span><h4>Tap → owning surface</h4><p>Tapping the policy item marks it read and deep-links to the Policies screen.</p></div>
+      </div>
+      <div class="phone">
+        <img src="img/empty.png" alt="Empty state">
+        <div class="cap"><span class="tag empty">Empty</span><h4>Nothing new</h4><p>Neutral, never alarming: “कोई नई सूचना नहीं”. Badge disappears on Home when count is 0.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT GOES IN -->
+<section>
+  <div class="wrap">
+    <h2>What the CSP gets</h2>
+    <div class="h2big">What belongs in the bell — and what doesn’t</div>
+    <p class="quote">The bell only carries things that <strong>changed what the CSP needs to know, do, or expect</strong> — and that live on another surface. It says “something happened, tap to see where it really lives.”</p>
+    <div class="grid c2" style="margin-top:20px">
+      <table>
+        <tr><th>Belongs in the bell</th><th>Enters?</th></tr>
+        <tr><td><strong>REFERENCE_CHANGE</strong><br><span class="why">policy / rules / account changed — e.g. carry-fee rate, payout schedule, T&amp;C</span></td><td class="yes">Yes</td></tr>
+        <tr><td><strong>HUMAN_CONVERSATION</strong><br><span class="why">a Wiom message that materially affects them — e.g. “payout KYC की वजह से रुका है”</span></td><td class="maybe">If material-change test passes</td></tr>
+        <tr><td><strong>SYSTEM_STATE</strong><br><span class="why">a state change with no dedicated banner — e.g. withdrawal-rule change</span></td><td class="maybe">If nothing else shows it</td></tr>
+        <tr><td><strong>TASK_EVENT</strong><br><span class="why">work changed — task lives in the Home feed</span></td><td class="maybe">Backup pointer only</td></tr>
+        <tr><td><strong>PROGRAM_STATE</strong> (CI)<br><span class="why">CI uses the Home banner</span></td><td class="no">No</td></tr>
+      </table>
+      <table>
+        <tr><th>Kept out (keeps the bell trustworthy)</th><th>Where it lives</th></tr>
+        <tr><td>Task work (install, service, recharge to do)</td><td>Home feed</td></tr>
+        <tr><td>Ongoing states (current quality, accruing carry fee)</td><td>Owning surface (Assurance / Wallet)</td></tr>
+        <tr><td>CI activation</td><td>Home banner</td></tr>
+        <tr><td>Generic / motivational / FYI messages</td><td class="no">Nowhere — fails the test</td></tr>
+        <tr><td>Anything that would duplicate another surface</td><td>The bell links, never duplicates</td></tr>
+      </table>
+    </div>
+    <p style="margin-top:16px"><strong>Material-change test</strong> (gate for human messages): <em>“Does this message change what the CSP does, what consequence they face, or what they need to know to operate?”</em> If no → no bell item.</p>
+  </div>
+</section>
+
+<!-- DECISIONS -->
+<section>
+  <div class="wrap">
+    <h2>Decisions taken</h2>
+    <div class="h2big">Four calls locked with design before any code</div>
+    <div class="grid c2">
+      <div class="card"><h3><span class="num">1</span> Full mock-backed inbox</h3><p>Ship the complete inbox (list, badge, mark-read, empty) backed by mock fixtures — UI &amp; interaction complete, backend-ready.</p><p class="why"><strong>Why:</strong> lets design own UI/interaction now while backend builds the API in parallel against the same contract.</p></div>
+      <div class="card"><h3><span class="num">2</span> Tap = mark-read + deep-link</h3><p>Tapping a row marks it read <em>and</em> navigates to the item’s owning surface.</p><p class="why"><strong>Why:</strong> the bell’s whole job is routing; mark-read-only would make it a dead-end list.</p></div>
+      <div class="card"><h3><span class="num">3</span> Icon gated to mock/debug</h3><p>Bell shows in mock &amp; debug builds; hidden in prod/staging release until the backend ships.</p><p class="why"><strong>Why:</strong> zero production impact — no half-wired inbox visible to real CSPs.</p></div>
+      <div class="card"><h3><span class="num">4</span> DS-token default layout</h3><p>Build a clean layout from existing design-system tokens; design refines visuals on top.</p><p class="why"><strong>Why:</strong> fastest path to something real on a device; nothing invented outside the system.</p></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Smaller calls, same spirit</h3>
+      <ul class="clean">
+        <li><strong>Timestamps:</strong> reused the shared <code>WiomTimestamp</code> formatter instead of inventing bell-specific relative-time strings — consistent app-wide, nothing hardcoded.</li>
+        <li><strong>Unknown deep-links fail safe:</strong> an unregistered route marks the item read and no-ops (logged) rather than crashing — the backend owns the route catalogue.</li>
+        <li><strong>Source class parsed defensively:</strong> an unrecognised <code>source_class</code> maps to <code>UNKNOWN</code>, never throws.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section>
+  <div class="wrap">
+    <h2>Flow — all paths</h2>
+    <div class="h2big">Happy, empty, error, and the safe fallback</div>
+    <div class="flow">
+      <div class="node start">Tap bell<small>badge = unread count</small></div>
+      <div class="arrow">→</div>
+      <div class="node">GET /bell/items<small>BellViewModel.load</small></div>
+      <div class="arrow">→</div>
+      <div class="node ok">Inbox (latest-first)<small>render as-is</small></div>
+      <div class="arrow">→</div>
+      <div class="node">Tap row<small>optimistic: grey + count−1</small></div>
+      <div class="arrow">→</div>
+      <div class="node ok">Owning surface<small>navigate deep_link</small></div>
+    </div>
+    <div class="flow" style="margin-top:14px">
+      <div class="node">Branches:</div>
+      <div class="node ok">Empty → “कोई नई सूचना नहीं”<small>badge hidden on Home</small></div>
+      <div class="node warnn">Error → message + retry<small>फिर से कोशिश करें</small></div>
+      <div class="node warnn">Unknown route → no-op<small>still marked read, logged</small></div>
+      <div class="node">Grouped → count chip<small>grouped_count &gt; 1</small></div>
+    </div>
+    <p class="legend">POST <code>/bell/items/{id}/read</code> fires on every tap; the backend remains the source of truth for the unread count.</p>
+  </div>
+</section>
+
+<!-- BACKEND & VARIABLES -->
+<section>
+  <div class="wrap">
+    <h2>Backend &amp; variables</h2>
+    <div class="h2big">Every dynamic value is server-owned</div>
+    <p class="lead">The app is a thin client. It never composes content, never decides what enters the bell, never infers a destination. Each row below is a hard backend dependency for go-live.</p>
+    <table style="margin-top:18px">
+      <tr><th>Variable / dependency</th><th>Owner</th><th>Notes</th></tr>
+      <tr><td><code>GET /bell/items</code></td><td>Backend</td><td>Inbox list — latest-first, max 50, grouped server-side. Rendered as-is, no client sort.</td></tr>
+      <tr><td><code>POST /bell/items/{id}/read</code></td><td>Backend</td><td>Source of truth for unread count.</td></tr>
+      <tr><td><code>bell_unread_count</code> on <code>/home/feed</code></td><td>Backend</td><td>Drives the header badge. <strong>Already present</strong> on the feed response.</td></tr>
+      <tr><td><code>title_display</code> / <code>subtitle_display</code></td><td>Backend</td><td><strong>Server-composed Hindi, rendered verbatim.</strong> The app has zero content strings for items.</td></tr>
+      <tr><td><code>deep_link</code> (per item)</td><td>Backend</td><td><strong>The destination of each item is decided by the backend.</strong> App navigates the route string as-is; it never infers a screen from <code>event_type</code> / <code>source_class</code>.</td></tr>
+      <tr><td>Admission (what enters)</td><td>Backend</td><td>Source-class rules + material-change test.</td></tr>
+      <tr><td><code>grouped_count</code> / <code>group_key</code></td><td>Backend</td><td>Same event type within 1h. App only renders the count chip.</td></tr>
+      <tr><td>Ordering</td><td>Backend</td><td>Latest-first; app applies no sort.</td></tr>
+    </table>
+    <div class="card" style="margin-top:18px">
+      <h3>Deep-linking contract (explicit)</h3>
+      <p>The backend sends a <code>deep_link</code> route per item — e.g. <span class="chip">wallet_graph</span><span class="chip">policies_graph</span><span class="chip">recharge_graph</span><span class="chip">task_drilldown/{id}/{family}/{state}</span>. The frontend only navigates that string and fails safe on unknown routes. New destinations ship by the backend emitting new route values the app already registers — <strong>no app release needed</strong>.</p>
+      <p class="why"><strong>Flagged gap:</strong> <code>created_at</code> is raw ISO; v1 formats relative time client-side via <code>WiomTimestamp</code>. Backend should eventually send a server-composed <code>created_at_display</code> (sibling of <code>title_display</code>) — not invented into the DTO until confirmed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HARDCODE AUDIT -->
+<section>
+  <div class="wrap">
+    <h2>Hardcoded-value audit</h2>
+    <div class="h2big">Nothing hardcoded — every value’s source</div>
+    <table>
+      <tr><th>Value on screen</th><th>Where it comes from (not hardcoded)</th></tr>
+      <tr><td>Item titles &amp; subtitles</td><td>Backend <code>title_display</code> / <code>subtitle_display</code> (mock fixtures in dev)</td></tr>
+      <tr><td>Screen chrome (title, empty, error, retry)</td><td><code>bell_labels_hi_en.json</code> — Hindi-primary label keys</td></tr>
+      <tr><td>Accessibility label</td><td>Existing <code>a11y.notifications</code>, formatted with the count</td></tr>
+      <tr><td>Badge count</td><td><code>bell_unread_count</code> from <code>/home/feed</code></td></tr>
+      <tr><td>List contents · unread · grouping · order</td><td><code>GET /bell/items</code> payload</td></tr>
+      <tr><td>Deep-link destinations</td><td>Item <code>deep_link</code> field</td></tr>
+      <tr><td>Colours</td><td><code>WiomColors.*</code> tokens — 0 raw hex (gate-checked)</td></tr>
+      <tr><td>Spacing · radius · icon sizes</td><td><code>WiomSpacing</code> / <code>WiomRadius</code> / <code>WiomComponent</code></td></tr>
+      <tr><td>Text styles</td><td><code>WiomTextStyle.*</code></td></tr>
+      <tr><td>Timestamps</td><td>Shared <code>WiomTimestamp</code> formatter</td></tr>
+    </table>
+    <p style="margin-top:14px"><strong>Test hooks:</strong> every variable element carries a Maestro id — <span class="chip">bell_icon</span><span class="chip">bell_badge</span><span class="chip">bell_inbox</span><span class="chip">bell_item_{id}</span><span class="chip">bell_empty_state</span><span class="chip">bell_retry</span></p>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section>
+  <div class="wrap">
+    <h2>Architecture</h2>
+    <div class="h2big">A clean vertical slice — no new patterns</div>
+    <div class="grid c3">
+      <div class="card"><h3>feature/bell</h3><ul class="clean"><li><strong>BellInboxScreen</strong> — loading / error / empty / content</li><li><strong>BellViewModel</strong> — StateFlow + optimistic mark-read</li><li><strong>BellNavGraph</strong> — <code>bell_graph</code> + safe deep-link</li></ul></div>
+      <div class="card"><h3>Data layer</h3><ul class="clean"><li><strong>BellApiService</strong> + DTOs (<code>@SerialName</code>)</li><li><strong>RealBellRepository</strong> — <code>flowOn(IO)</code> + mapper</li><li>Hilt binding + network provider</li></ul></div>
+      <div class="card"><h3>Boundaries kept</h3><ul class="clean"><li>No <code>feature/home → feature/bell</code> dependency (routes by string)</li><li>No client sort, no per-type screens, no client business logic</li><li>Home badge threading is additive (new field, default 0)</li></ul></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Verification</h3>
+      <ul class="clean">
+        <li><span class="yes">✓</span> Driven on device via <code>maestro/bell/bell_flow.yaml</code> — login → home → inbox → tap → deep-link.</li>
+        <li><span class="yes">✓</span> Logcat confirms <code>GET /bell/items</code> (5 items, unread=4) and <code>POST /bell/items/bell-001/read</code>.</li>
+        <li><span class="yes">✓</span> Empty state verified live; badge hidden at count 0.</li>
+        <li><span class="yes">✓</span> No existing code affected — <code>feature:home</code>, <code>core:model</code>, <code>core:data</code> unit tests pass; rebuilt green after rebase onto <code>development</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Bell — Notification Inbox · Wiom CSP App · Unified Attention Framework v1.3 · <a href="https://github.com/wiom-tech/wiom-csp-app-apr09/pull/430">PR #430</a><br>
+    Screens captured live on the mock build · Backend owns truth, admission, grouping &amp; all display strings · Frontend renders &amp; routes.
+  </div>
+</footer>
+
+</body>
+</html>
